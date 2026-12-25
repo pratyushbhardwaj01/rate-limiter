@@ -1,0 +1,16 @@
+apply plugin: 'org.springframework.boot'
+
+description = 'Demo REST app using the rate limiter starter.'
+
+dependencies {
+	implementation project(':rate-limiter-spring-boot-starter')
+	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+
+	testImplementation testFixtures(project(':rate-limiter-redis'))
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+}
+
+// An application, not a library: no sources jar needed.
+tasks.named('sourcesJar') { enabled = false }

@@ -1,0 +1,22 @@
+plugins {
+	id 'java-test-fixtures'
+}
+
+description = 'Redis-backed distributed rate limiters (Lua scripts, atomic).'
+
+dependencies {
+	api project(':rate-limiter-core')
+	compileOnly 'io.lettuce:lettuce-core'
+
+	// Shared by this module's and the starter's tests: picks REDIS_URL, else Testcontainers, else skips.
+	testFixturesApi 'org.junit.jupiter:junit-jupiter-api'
+	testFixturesApi 'org.testcontainers:testcontainers'
+	testFixturesImplementation 'org.testcontainers:testcontainers-junit-jupiter'
+
+	testImplementation 'io.lettuce:lettuce-core'
+	testRuntimeOnly 'org.slf4j:slf4j-simple'
+}
+
+// Test fixtures are for tests only; don't publish them as a variant of the library.
+components.java.withVariantsFromConfiguration(configurations.testFixturesApiElements) { skip() }
+components.java.withVariantsFromConfiguration(configurations.testFixturesRuntimeElements) { skip() }

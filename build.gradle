@@ -1,0 +1,49 @@
+plugins {
+	id 'org.springframework.boot' version '4.2.1' apply false
+	id 'io.spring.dependency-management' version '1.1.7' apply false
+}
+
+subprojects {
+	apply plugin: 'java-library'
+	apply plugin: 'io.spring.dependency-management'
+
+	group = 'com.example'
+	version = '0.0.1-SNAPSHOT'
+
+	java {
+		toolchain {
+			languageVersion = JavaLanguageVersion.of(21)
+		}
+		withSourcesJar()
+	}
+
+	repositories {
+		mavenCentral()
+	}
+
+	dependencyManagement {
+		imports {
+			mavenBom org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES
+		}
+	}
+
+	dependencies {
+		testImplementation 'org.junit.jupiter:junit-jupiter'
+		testImplementation 'org.assertj:assertj-core'
+		testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	}
+
+	tasks.withType(JavaCompile).configureEach {
+		options.compilerArgs += ['-parameters', '-Xlint:all,-processing,-serial']
+	}
+
+	tasks.named('test') {
+		useJUnitPlatform()
+		// Redis integration tests use REDIS_URL / localhost:6379 if reachable, else Testcontainers, else skip.
+		systemProperty 'ratelimiter.test.redis-url', System.getenv('REDIS_URL') ?: ''
+		testLogging {
+			events 'passed', 'skipped', 'failed'
+			exceptionFormat 'full'
+		}
+	}
+}

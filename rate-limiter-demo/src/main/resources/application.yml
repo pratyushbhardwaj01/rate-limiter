@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: rate-limiter-demo
+  data:
+    redis:
+      url: ${REDIS_URL:redis://localhost:6379}
+      # Fail fast when Redis is down, so the failure mode kicks in quickly.
+      timeout: 500ms
+      connect-timeout: 500ms
+
+ratelimiter:
+  key-prefix: demo
+  failure-mode: open            # default for all limiters
+  web:
+    api-key-header: X-API-Key
+  limiters:
+    token-bucket:
+      algorithm: token-bucket
+      capacity: 5
+      refill-tokens: 1
+      refill-period: 1s
+    leaky-bucket:
+      algorithm: leaky-bucket
+      capacity: 5
+      leak-amount: 1
+      leak-period: 500ms
+    sliding-log:
+      algorithm: sliding-window-log
+      limit: 5
+      window: 10s
+    sliding-counter:
+      algorithm: sliding-window-counter
+      limit: 5
+      window: 10s
+    login-per-account:
+      algorithm: sliding-window-log
+      limit: 3
+      window: 1m
+      failure-mode: closed      # security-sensitive: reject if Redis is down
+    login-per-ip:
+      algorithm: sliding-window-counter
+      limit: 10
+      window: 1m
+      failure-mode: closed
+    otp:
+      algorithm: sliding-window-log
+      limit: 2
+      window: 1m
+      failure-mode: closed
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, metrics
